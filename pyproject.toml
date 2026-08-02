@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gscgap"
+version = "0.1.0"
+description = "Find the content your site is missing, straight from Google Search Console."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Wonsuk Choi", email = "wonsukchoi97@gmail.com" }]
+keywords = ["seo", "google-search-console", "content", "cli", "keyword-research"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+
+[project.scripts]
+gscgap = "gscgap.cli:main"
+
+[tool.setuptools]
+packages = ["gscgap"]
