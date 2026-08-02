@@ -65,3 +65,23 @@ def refresh(refresh_token):
     with urllib.request.urlopen(req) as resp:
         payload = json.loads(resp.read().decode())
     return payload["access_token"]
+
+
+def service_account_token(creds_path):
+    """Exchange a Google service account JSON key for an access token.
+
+    Used when GSCGAP_SERVICE_ACCOUNT is set (server-to-server auth — works
+    without any user login). Requires the `google-auth` package, which is
+    optional; the device-flow path stays pure stdlib.
+    """
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2 import service_account
+    except ImportError:
+        raise RuntimeError(
+            "Service-account auth needs google-auth:\n"
+            "    pip install google-auth")
+    creds = service_account.Credentials.from_service_account_file(
+        creds_path, scopes=SCOPES)
+    creds.refresh(Request())
+    return creds.token

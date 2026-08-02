@@ -12,6 +12,7 @@ Commands:
 import argparse
 import datetime
 import json
+import os
 import sys
 
 from . import __version__
@@ -28,12 +29,23 @@ class AuthRequired(GscError):
 
 
 def _client_or_login():
+    # Priority: service account (server-to-server) > saved OAuth token.
+    sa_path = os.environ.get("GSCGAP_SERVICE_ACCOUNT")
+    if sa_path:
+        if not os.path.exists(sa_path):
+            raise AuthRequired(
+                "GSCGAP_SERVICE_ACCOUNT set but file not found: %s" % sa_path)
+        try:
+            return GscClient(auth_mod.service_account_token(sa_path))
+        except RuntimeError as e:
+            raise AuthRequired(str(e)) from e
     tokens = auth_mod.load()
     token = tokens.get("access_token")
     if not token:
         raise AuthRequired(
             "Not authenticated. Run `gscgap login` first "
-            "(one-time, opens a browser).")
+            "(one-time, opens a browser), or set GSCGAP_SERVICE_ACCOUNT "
+            "to a Google service-account JSON key.")
     return GscClient(token)
 
 

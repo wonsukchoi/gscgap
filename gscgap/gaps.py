@@ -72,7 +72,9 @@ def find_gaps(rows, min_impressions=MIN_IMPRESSIONS,
     """Filter GSC query rows to the opportunity band and rank them."""
     scored = []
     for row in rows:
-        query = row.get("query", "").strip()
+        # The GSC API returns queries under `keys`; support both shapes.
+        keys = row.get("keys") or []
+        query = (row.get("query") or (keys[0] if keys else "")).strip()
         impressions = row.get("impressions", 0)
         clicks = row.get("clicks", 0)
         position = row.get("position", 100.0)
