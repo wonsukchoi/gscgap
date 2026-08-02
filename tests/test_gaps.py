@@ -21,6 +21,17 @@ class FindGapsTest(unittest.TestCase):
         self.assertEqual(gaps[0]["impressions"], 500)
         self.assertEqual(gaps[0]["ctr"], 0.0)
 
+    def test_reads_real_api_shape_keys(self):
+        # The live GSC API returns queries under `keys`, not `query`.
+        api_rows = [{
+            "keys": ["shiatsu quan 7"], "clicks": 0, "impressions": 5452,
+            "position": 5.3, "ctr": 0.0,
+        }]
+        gaps = find_gaps(api_rows)
+        self.assertEqual(len(gaps), 1)
+        self.assertEqual(gaps[0]["query"], "shiatsu quan 7")
+        self.assertEqual(gaps[0]["impressions"], 5452)
+
     def test_excludes_queries_with_clicks(self):
         gaps = find_gaps([row("already ranking", 900, 45, 3.1)])
         self.assertEqual(gaps, [])
