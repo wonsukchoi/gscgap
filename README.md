@@ -40,6 +40,20 @@ pip install .          # or: python3 -m pip install --user .
 
 ## Setup (one-time)
 
+**Option A — service account (server-side, no login).** For servers, CI, and
+automation. Create a service account in Google Cloud, download its JSON key,
+grant it user access on the property in Search Console, then:
+
+```bash
+export GSCGAP_SERVICE_ACCOUNT=/path/to/service-account.json
+gscgap gap sc-domain:example.com     # works immediately, no login step
+```
+
+Requires `pip install google-auth` (the only optional dependency).
+
+**Option B — device OAuth (for personal machines).** Log in with your own
+Google account — no service account needed:
+
 1. Create an OAuth client at
    [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
    — type **Desktop app**. Enable the
@@ -49,7 +63,7 @@ pip install .          # or: python3 -m pip install --user .
    export GSCGAP_CLIENT_ID=your-client-id.apps.googleusercontent.com
    export GSCGAP_CLIENT_SECRET=your-client-secret
    ```
-3. Log in (opens a device-authorization link — works from any browser,
+3. Log in (prints a device-authorization link — works from any browser,
    including your phone):
    ```bash
    gscgap login
